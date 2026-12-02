@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spot the sneaky change</title>
+<style>
+:root{--red:#c8202f;--blue:#2c5aa0;--black:#1a1a1a;--cream:#f6f4ee;--fog:#e9e5dc;--sand:#d6c8ae;--wood:#8a7456}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:#1a1a1a}
+body{min-height:100vh;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--black);line-height:1.4;-webkit-text-size-adjust:100%}
+.stage{position:relative;max-width:640px;min-height:100vh;margin:0 auto;overflow:hidden;
+ background:repeating-linear-gradient(90deg,transparent 0 3px,rgba(138,116,86,.08) 3px 4px),
+ radial-gradient(ellipse at 20% 20%,rgba(138,116,86,.15),transparent 50%),
+ radial-gradient(ellipse at 75% 70%,rgba(138,116,86,.10),transparent 45%),
+ linear-gradient(180deg,var(--fog),var(--sand))}
+.grain{position:absolute;inset:0;opacity:.35;pointer-events:none;z-index:50;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:multiply}
+.arcs{position:absolute;top:-110px;right:-150px;width:360px;height:360px;pointer-events:none}
+.arcs::before,.arcs::after{content:'';position:absolute;border-radius:50%;border:26px solid transparent;border-color:transparent transparent var(--blue) var(--blue);transform:rotate(-45deg)}
+.arcs::before{width:300px;height:300px;top:0;right:0}
+.arcs::after{width:210px;height:210px;top:45px;right:45px;opacity:.7}
+.arrow{position:absolute;right:22px;bottom:22px;width:44px;height:56px;pointer-events:none}
+.arrow::before{content:'';position:absolute;border-left:22px solid transparent;border-right:22px solid transparent;border-bottom:28px solid var(--red);top:0}
+.arrow::after{content:'';position:absolute;width:14px;height:28px;background:var(--red);top:26px;left:15px}
+header{position:relative;z-index:2;padding:28px 20px 6px}
+h1{font-size:clamp(32px,9vw,46px);font-weight:700;letter-spacing:-1.5px;line-height:1;max-width:12ch}
+header p{margin-top:10px;font-size:12px;font-weight:400;letter-spacing:3px;text-transform:uppercase;color:var(--wood);max-width:30ch}
+main{position:relative;z-index:2;padding:14px 16px 90px}
+.bar{display:flex;justify-content:space-between;gap:8px;margin:6px 0 10px}
+.bar span{font-size:22px;font-weight:700;letter-spacing:-.5px;background:var(--cream);border:3px solid var(--black);padding:4px 12px}
+.bar span.low{background:var(--red);border-color:var(--red);color:var(--cream)}
+.tabs{display:flex;gap:10px;margin:8px 0}
+.tabs button{flex:1;padding:12px 6px;border:3px solid var(--black);background:var(--cream);color:var(--black);border-radius:0;font:700 13px 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .15s ease}
+.tabs button:hover{background:var(--black);color:var(--cream)}
+.tabs button.on{background:var(--red);border-color:var(--red);color:var(--cream)}
+.doc{background:var(--cream);border:3px solid var(--black);padding:14px 14px 4px}
+.doc h2{font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--wood);margin:0 0 10px}
+.cl{margin:0 0 12px;font-size:15px}
+.cl b{font-size:12px;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:2px}
+.ch{cursor:pointer;padding:1px 2px;transition:background .15s ease}
+.ch:hover{background:var(--sand)}
+.ch.tap{background:#cfdcf2;outline:2px solid var(--blue)}
+.ch.ok{background:#cfdcf2;outline:2px solid var(--blue)}
+.ch.bad{background:#f3c3c8;outline:2px solid var(--red)}
+.ch.miss{background:var(--sand);outline:2px dashed var(--wood)}
+.hint{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--wood);margin:8px 0}
+.btn{display:block;width:100%;margin:14px 0;padding:15px;border:3px solid var(--red);border-radius:0;background:var(--red);color:var(--cream);font:700 15px 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .15s ease}
+.btn:hover{background:var(--black);border-color:var(--black)}
+.hide{display:none}
+.card{position:relative;background:var(--cream);border:3px solid var(--black);padding:16px;margin:12px 0}
+.card h3{font-size:24px;font-weight:700;letter-spacing:-.5px;margin:0 0 8px}
+.card p{font-size:15px;margin:6px 0}
+.row{margin:12px 0;font-size:14px}
+.row .old{text-decoration:line-through;color:var(--wood)}
+.tag{display:inline-block;font:700 10px 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:1.5px;padding:3px 6px;margin-right:6px;border:2px solid var(--black);text-transform:uppercase}
+.t-ok{background:var(--blue);border-color:var(--blue);color:var(--cream)}
+.t-miss{background:var(--cream)}
+.t-sneak{background:var(--red);border-color:var(--red);color:var(--cream)}
+small{display:block;margin-top:2px;font-size:12px;color:var(--wood)}
+.keys{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--wood);text-align:right;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="arcs"></div>
+<header>
+<h1>Spot the sneaky change</h1>
+<p>Same contract. Two versions. Find what changed.</p>
+</header>
+<main>
+<div id="start" class="card">
+<h3>How to play</h3>
+<p>Read our paper. Then read their version. Tap every sentence in their version that is different. You have 90 seconds.</p>
+<p class="hint">Plain change +10 &middot; Sneaky change +30 &middot; Wrong tap -10 &middot; Each second left +1</p>
+<p class="hint">Made-up companies. Practice only. Not legal advice.</p>
+<button class="btn" id="go">Start</button>
+<div class="keys">Enter or A to start</div>
+</div>
+
+<div id="play" class="hide">
+<div class="bar"><span id="time">Time: 90</span><span id="score">Taps: 0</span></div>
+<div class="tabs"><button id="tabA" class="on">Our paper</button><button id="tabB">Their version</button></div>
+<p class="hint" id="hint">Tap a sentence in "Their version" if you think it changed. Tap again to undo.</p>
+<div id="docA" class="doc"></div>
+<div id="docB" class="doc hide"></div>
+<button class="btn" id="done">I'm done</button>
+</div>
+
+<div id="end" class="hide"></div>
+</main>
+<div class="arrow"></div>
+<div class="grain"></div>
+</div>
+<script>
+// Made-up contract. Clause text from the test pair. "id" marks a change; sneaky = hidden in the answer key.
+var OURS=[
+["1","Services.",["Provider will give Customer access to the Alder reporting tool for the Term."]],
+["2","Term.",["The Term is 12 months from the Effective Date.","It renews for 12 months unless either party gives 60 days' written notice."]],
+["3","Fees.",["Customer pays $40,000 per year, invoiced annually, due in 30 days."]],
+["4","Customer Data.",["Customer owns Customer Data. Provider may use Customer Data only to give the Services."]],
+["5","Security.",["Provider will keep reasonable safeguards for Customer Data."]],
+["6","Service Levels.",["Provider targets 99.5% monthly uptime.","Missing the target is not a breach."]],
+["7","Confidentiality.",["Each party keeps the other's Confidential Information private for 3 years after the Term."]],
+["8","Liability Cap.",["Each party's total liability is limited to the fees paid in the 12 months before the claim."]],
+["9","Indemnity.",["Provider will defend Customer against third-party claims that the Services infringe a patent or copyright."]],
+["10","Termination.",["Either party may end this Agreement for a material breach not fixed within 30 days of notice."]],
+["11","Governing Law.",["Oregon law applies."]],
+["12","Definitions.",["\"Confidential Information\" means non-public information marked confidential.","\"Customer Data\" means data Customer enters into the Services."]]
+];
+// Their version. Each chunk: [text, changeId or 0]
+var THEIRS=[
+["1","Services.",[["Provider will give Customer access to the Alder reporting tool for the Term.",0]]],
+["2","Term.",[["The Term is 12 months from the Effective Date.",0],["It renews for 12 months unless either party gives 30 days' written notice.",1]]],
+["3","Fees.",[["Customer pays $40,000 per year, invoiced annually, due in 60 days.",2]]],
+["4","Customer Data.",[["Customer owns Customer Data. Provider may use Customer Data only to give the Services.",0]]],
+["5","Security.",[["Provider will keep reasonable safeguards for Customer Data and will tell Customer of any security incident within 24 hours.",3]]],
+["6","Service Levels.",[["Provider targets 99.9% monthly uptime.",4],["Missing the target is a material breach.",5]]],
+["7","Confidentiality.",[["Each party keeps the other's Confidential Information private for 3 years after the Term.",0]]],
+["8","Liability Cap.",[["Each party's total liability is limited to the fees paid in the 12 months before the claim, except that Provider's liability for Customer Data is not limited.",6]]],
+["9","Indemnity.",[["Provider will defend Customer against third-party claims that the Services infringe a patent or copyright.",0]]],
+["10","Termination.",[["Either party may end this Agreement for a material breach not fixed within 30 days of notice.",0],["Customer may also end this Agreement at any time for any reason on 30 days' notice.",7]]],
+["11","Governing Law.",[["Oregon law applies.",0]]],
+["12","Definitions.",[["\"Confidential Information\" means non-public information.",8],["\"Customer Data\" means data Customer enters into the Services and any data derived from it.",9]]]
+];
+var CHANGES={
+1:{what:"Renewal notice went from 60 days to 30 days.",why:"Changes when you can walk away from the renewal.",sneaky:false},
+2:{what:"Payment due went from 30 days to 60 days.",why:"The customer pays later.",sneaky:false},
+3:{what:"Added a promise to tell the customer about a security incident within 24 hours.",why:"A new promise for the provider to keep.",sneaky:false},
+4:{what:"Uptime went from 99.5% to 99.9%.",why:"A harder target to hit.",sneaky:false},
+5:{what:"\"Is not a breach\" became \"is a material breach.\"",why:"Missing the uptime target now lets the customer end the deal.",sneaky:false},
+6:{what:"Added: no cap on the provider's liability for Customer Data.",why:"A limit on money owed was removed for one kind of claim.",sneaky:false},
+7:{what:"Added a right for the customer to end the deal any time on 30 days' notice.",why:"An easy exit for the customer.",sneaky:false},
+8:{what:"\"Marked confidential\" was removed from the definition.",why:"Now any non-public information counts, even if nobody marked it. This changes clause 7 without touching clause 7.",sneaky:true},
+9:{what:"\"Any data derived from it\" was added to Customer Data.",why:"This widens clause 4 and, because of the new uncapped liability in clause 8, makes more money at risk.",sneaky:true}
+};
+var AC=null;
+function snd(type){
+  try{
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    var n=AC.currentTime;
+    function tone(f,w,s,d,v,wv){var o=AC.createOscillator(),g=AC.createGain();o.type=wv;o.connect(g);g.connect(AC.destination);o.frequency.setValueAtTime(f,n+s);g.gain.setValueAtTime(v,n+s);g.gain.exponentialRampToValueAtTime(0.001,n+s+d);o.start(n+s);o.stop(n+s+d);}
+    if(type==='select')tone(440,0,0,0.1,0.05,'sine');
+    if(type==='undo')tone(330,0,0,0.08,0.04,'sine');
+    if(type==='start'){tone(520,0,0,0.12,0.06,'triangle');tone(780,0,0.08,0.18,0.06,'triangle');}
+    if(type==='done'){for(var i=0;i<3;i++)tone(600+i*200,0,i*0.07,0.3,0.07,'sine');}
+    if(type==='low')tone(150,0,0,0.18,0.05,'square');
+  }catch(e){}
+}
+var T=90,t=T,timer=null,picked={},chunkMap={};
+function $(i){return document.getElementById(i)}
+function render(){
+  var a="<h2>Our paper</h2>",b="<h2>Their version</h2>",n=0;
+  OURS.forEach(function(c){a+='<p class="cl"><b>'+c[0]+'. '+c[1]+'</b> '+c[2].join(' ')+'</p>'});
+  THEIRS.forEach(function(c){
+    b+='<p class="cl"><b>'+c[0]+'. '+c[1]+'</b> ';
+    c[2].forEach(function(ch){n++;chunkMap[n]=ch[1];b+='<span class="ch" data-n="'+n+'">'+ch[0]+'</span> '});
+    b+='</p>';
+  });
+  $("docA").innerHTML=a;$("docB").innerHTML=b;
+  [].forEach.call(document.querySelectorAll(".ch"),function(el){
+    el.onclick=function(){
+      if(!timer)return;
+      var k=el.getAttribute("data-n");
+      if(picked[k]){delete picked[k];el.classList.remove("tap");snd("undo")}else{picked[k]=1;el.classList.add("tap");snd("select")}
+      $("score").textContent="Taps: "+Object.keys(picked).length;
+    };
+  });
+}
+function tab(w){
+  $("docA").classList.toggle("hide",w!=="A");$("docB").classList.toggle("hide",w!=="B");
+  $("tabA").classList.toggle("on",w==="A");$("tabB").classList.toggle("on",w==="B");
+}
+$("tabA").onclick=function(){tab("A")};$("tabB").onclick=function(){tab("B")};
+$("go").onclick=function(){
+  snd("start");picked={};t=T;render();
+  $("start").classList.add("hide");$("end").classList.add("hide");$("play").classList.remove("hide");
+  tab("A");$("time").textContent="Time: "+t;$("score").textContent="Taps: 0";
+  timer=setInterval(function(){t--;$("time").textContent="Time: "+t;$("time").classList.toggle("low",t<=15);if(t<=0)finish()},1000);
+};
+$("done").onclick=function(){finish()};
+function finish(){
+  if(!timer)return;clearInterval(timer);timer=null;
+  var left=Math.max(t,0),score=0,found={},wrong=0;
+  Object.keys(picked).forEach(function(k){
+    var id=chunkMap[k];
+    if(id){found[id]=1;score+=CHANGES[id].sneaky?30:10}else{wrong++;score-=10}
+  });
+  var nf=Object.keys(found).length;
+  score+=left;if(score<0)score=0;
+  var hid=[8,9].filter(function(i){return !found[i]}).length;
+  var title=nf===9&&wrong===0?"Careful reader":(nf>=7?"Sharp eyes":(nf>=4?"Getting there":"Keep looking"));
+  var h='<div class="card"><h3>'+title+'</h3><p>Score: <b>'+score+'</b>. Found '+nf+' of 9 changes. Wrong taps: '+wrong+'. Sneaky ones missed: '+hid+' of 2.</p></div>';
+  h+='<div class="card"><h3>What changed</h3>';
+  for(var i=1;i<=9;i++){
+    var c=CHANGES[i];
+    h+='<div class="row"><span class="tag '+(found[i]?'t-ok':'t-miss')+'">'+(found[i]?'FOUND':'MISSED')+'</span>'+(c.sneaky?'<span class="tag t-sneak">SNEAKY</span>':'')+c.what+'<br><small>'+c.why+'</small></div>';
+  }
+  h+='<p class="hint">Four clauses did not change at all: 1, 4, 9 and 11. Tapping those costs points.</p></div>';
+  h+='<div class="card"><h3>The point</h3><p>The sneaky changes sat in the definitions, away from the clauses they change. A careful reader catches them. A fast first pass can miss them, so a person checks the work.</p></div>';
+  h+='<button class="btn" id="again">Play again</button>';
+  $("play").classList.add("hide");$("end").innerHTML=h;$("end").classList.remove("hide");
+  $("again").onclick=function(){$("end").classList.add("hide");$("go").onclick()};
+  snd(nf>=7?"done":"low");window.scrollTo(0,0);
+}
+
+document.addEventListener('keydown',function(e){
+  var k=e.key;
+  if(k==='Enter'||k===' '||k==='a'||k==='A'){
+    if(!$("start").classList.contains("hide")){e.preventDefault();$("go").click();}
+    else if(!$("end").classList.contains("hide")&&$("again")){e.preventDefault();$("again").click();}
+  }
+  if(timer&&(k==='1'||k==='ArrowLeft'))tab('A');
+  if(timer&&(k==='2'||k==='ArrowRight'))tab('B');
+});
+</script>
+</body>
+</html>
